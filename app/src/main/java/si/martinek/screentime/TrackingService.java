@@ -108,32 +108,18 @@ public class TrackingService extends Service {
             "yyyy-MM-dd", Locale.US
         ).format(new Date());
 
-        if (total >= limit * 3600000L &&
-            !date.equals(prefs.getString("alertDate", ""))) {
-
-            if (Build.VERSION.SDK_INT >= 33 &&
-                checkSelfPermission(
-                    android.Manifest.permission.POST_NOTIFICATIONS
-                ) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-                return;
-            }
-
-            Notification notification =
-                new Notification.Builder(this, "limits")
-                    .setContentTitle("Dnevna omejitev dosežena")
-                    .setContentText(
-                        "Dosegel si omejitev družbenih omrežij."
-                    )
-                    .setSmallIcon(android.R.drawable.ic_dialog_alert)
-                    .setAutoCancel(true)
-                    .build();
-
-            getSystemService(NotificationManager.class)
-                .notify(2, notification);
-
-            prefs.edit()
-                .putString("alertDate", date)
-                .apply();
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) return;
+        for (int level : new int[]{50,75,90,100}) {
+            String key = "alert_" + level;
+            if (total < limit * 3600000L * level / 100 || date.equals(prefs.getString(key, ""))) continue;
+            long remaining = Math.max(0, (long)(limit * 3600000L) - total) / 60000;
+            long over = Math.max(0, total - (long)(limit * 3600000L)) / 60000;
+            Notification notification = new Notification.Builder(this, "limits")
+                .setContentTitle("Screen Time: " + level + " %")
+                .setContentText(level == 100 ? "Omejitev dosezena. Prekoracitev: " + over + " min" : "Preostalo: " + remaining + " min")
+                .setSmallIcon(android.R.drawable.ic_dialog_alert).setAutoCancel(true).build();
+            getSystemService(NotificationManager.class).notify(100 + level, notification);
+            prefs.edit().putString(key, date).apply();
         }
     }
 

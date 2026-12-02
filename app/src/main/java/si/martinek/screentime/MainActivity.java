@@ -35,7 +35,7 @@ public class MainActivity extends Activity {
     @Override protected void onPause() { handler.removeCallbacks(refresh); super.onPause(); }
 
     private final String WEBSITE =
-        "https://martinek.neocities.org/screentime";
+        "https://martinek.neocities.org/Moja_dela/screentime";;
 
     @Override
     public void onCreate(Bundle state) {
